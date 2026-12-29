@@ -1,4 +1,4 @@
-import { Box, Loader, Paper, Title } from '@mantine/core';
+import { Loader } from '@mantine/core';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { fetchForecast } from '@/store/weatherSlice';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -6,40 +6,35 @@ import { DailyForecastList } from '@/components/DailyForecast/DailyForecastList'
 
 export function DailyForecastRegion() {
   const dispatch = useAppDispatch();
-  const activeLocation = useAppSelector((state) => state.location.activeLocation);
-  const { status, error, lastFetchParams } = useAppSelector((state) => state.weather);
+  const activeLocation = useAppSelector((s) => s.location.activeLocation);
+  const { status, error, lastFetchParams } = useAppSelector((s) => s.weather);
 
-  if (!activeLocation && status === 'idle') {
-    return null;
-  }
+  if (!activeLocation && status === 'idle') return null;
 
   function handleRetry() {
-    if (lastFetchParams) {
-      dispatch(fetchForecast(lastFetchParams));
-    }
+    if (lastFetchParams) dispatch(fetchForecast(lastFetchParams));
   }
 
   return (
-    <Box component="section" aria-label="Seven-day daily forecast" aria-live="polite">
-      <Title order={2} size="h4" mb="sm">
-        7-Day Forecast
-      </Title>
+    <section
+      className="glass"
+      aria-label="Seven-day daily forecast"
+      aria-live="polite"
+      style={{ padding: '18px 20px' }}
+    >
+      <div className="sec-title">7-Day Forecast</div>
 
       {status === 'loading' && (
-        <Box ta="center" py="sm">
-          <Loader size="sm" aria-label="Loading forecast…" />
-        </Box>
+        <div style={{ textAlign: 'center', padding: '12px 0' }}>
+          <Loader size="sm" color="white" aria-label="Loading forecast…" />
+        </div>
       )}
 
       {status === 'error' && error && (
-        <ErrorMessage message={error} onRetry={handleRetry} />
+        <ErrorMessage message={error} onRetry={handleRetry} retryLabel="Retry forecast" />
       )}
 
-      {status === 'idle' && (
-        <Paper withBorder p="lg" radius="md">
-          <DailyForecastList />
-        </Paper>
-      )}
-    </Box>
+      {status === 'idle' && <DailyForecastList />}
+    </section>
   );
 }

@@ -1,77 +1,58 @@
-import { Group, Paper, Stack, Text } from '@mantine/core';
 import { useAppSelector } from '@/hooks/redux';
 import { DailyForecast } from '@/types';
 import { getWeatherMapping } from '@/utils/wmoMapping';
 
 interface Props {
   item: DailyForecast;
+  isFirst: boolean;
+  isLast: boolean;
 }
 
 function todayDateString(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function formatDate(dateStr: string): { weekday: string; date: string } {
+function formatDayLabel(dateStr: string): string {
+  const today = todayDateString();
+  if (dateStr === today) return 'Today';
   const d = new Date(`${dateStr}T12:00:00`);
-  return {
-    weekday: d.toLocaleDateString('en-US', { weekday: 'short' }),
-    date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-  };
+  return d.toLocaleDateString('en-US', { weekday: 'short' });
 }
 
-export function DailyForecastCard({ item }: Props) {
-  const temperatureUnit = useAppSelector((state) => state.units.temperatureUnit);
+export function DailyForecastCard({ item, isFirst, isLast }: Props) {
+  const temperatureUnit = useAppSelector((s) => s.units.temperatureUnit);
   const isToday = item.date === todayDateString();
-  const { weekday, date } = formatDate(item.date);
+  const dayLabel = formatDayLabel(item.date);
   const { icon, altText } = getWeatherMapping(item.weatherCode, true);
-
   const unitLabel = temperatureUnit === 'celsius' ? '°C' : '°F';
-  const tempMax = item.tempMax != null ? `${Math.round(item.tempMax)}${unitLabel}` : null;
-  const tempMin = item.tempMin != null ? `${Math.round(item.tempMin)}${unitLabel}` : null;
+
+  const tempMax = item.tempMax != null ? `${Math.round(item.tempMax)}${unitLabel}` : '—';
+  const tempMin = item.tempMin != null ? `${Math.round(item.tempMin)}${unitLabel}` : '—';
 
   return (
-    <Paper
-      withBorder
-      p="sm"
-      radius="md"
+    <div
       style={{
-        minWidth: 90,
-        flex: '1 1 90px',
-        ...(isToday ? { borderColor: 'var(--mantine-color-blue-5)', borderWidth: 2 } : {}),
+        display: 'flex',
+        alignItems: 'center',
+        padding: '11px 0',
+        borderBottom: isLast ? 'none' : '1px solid rgba(255,255,255,0.08)',
+        fontWeight: isFirst && isToday ? 700 : undefined,
       }}
-      aria-current={isToday ? 'date' : undefined}
+      aria-label={`${dayLabel}: ${item.weatherLabel}, high ${tempMax}, low ${tempMin}`}
     >
-      <Stack align="center" gap={4}>
-        <Text
-          size="xs"
-          fw={700}
-          c={isToday ? 'blue.9' : 'dimmed'}
-          aria-label={isToday ? `Today, ${date}` : `${weekday}, ${date}`}
-        >
-          {isToday ? 'Today' : weekday}
-        </Text>
-        <Text size="xs" c="dimmed">
-          {date}
-        </Text>
-        <span role="img" aria-label={altText} style={{ fontSize: '1.75rem', lineHeight: 1 }}>
-          {icon}
-        </span>
-        <Text size="xs" ta="center" lineClamp={1} title={item.weatherLabel}>
-          {item.weatherLabel}
-        </Text>
-        <Group gap={4} justify="center">
-          <Text size="sm" fw={700} c={tempMax == null ? 'dimmed' : undefined}>
-            {tempMax ?? (
-              <span aria-label="maximum temperature: data unavailable">—</span>
-            )}
-          </Text>
-          <Text size="sm" c="dimmed">
-            {tempMin ?? (
-              <span aria-label="minimum temperature: data unavailable">—</span>
-            )}
-          </Text>
-        </Group>
-      </Stack>
-    </Paper>
+      <div style={{ width: '72px', fontWeight: 700, fontSize: '14px' }}>
+        {dayLabel}
+      </div>
+      <div style={{ fontSize: '22px', flex: '0 0 36px', textAlign: 'center' }}>
+        <span role="img" aria-label={altText}>{icon}</span>
+      </div>
+      <div style={{ flex: 1, fontSize: '12px', color: 'rgba(255,255,255,0.7)', padding: '0 8px' }}>
+        {item.weatherLabel}
+      </div>
+      <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <span style={{ fontWeight: 700, fontSize: '14px' }}>{tempMax}</span>
+        <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{tempMin}</span>
+      </div>
+    </div>
   );
 }

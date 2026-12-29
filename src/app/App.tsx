@@ -1,63 +1,60 @@
-import { Box, Container, Stack } from '@mantine/core';
+import { WeatherBackground } from '@/components/layout/WeatherBackground';
 import { AttributionFooter } from '@/components/layout/AttributionFooter';
 import { CurrentConditionsRegion } from '@/components/layout/CurrentConditionsRegion';
 import { DailyForecastRegion } from '@/components/layout/DailyForecastRegion';
-import { DaySelectorRegion } from '@/components/DaySelector/DaySelectorRegion';
+import { EmptyState } from '@/components/layout/EmptyState';
 import { Header } from '@/components/layout/Header';
 import { HourlyForecastRegion } from '@/components/layout/HourlyForecastRegion';
 import { SearchRegion } from '@/components/layout/SearchRegion';
+import { useAppSelector } from '@/hooks/redux';
 
 export function App() {
+  const activeLocation = useAppSelector((s) => s.location.activeLocation);
+  const weatherStatus = useAppSelector((s) => s.weather.status);
+  const hasData = useAppSelector(
+    (s) => s.weather.current !== null || s.weather.daily.length > 0,
+  );
+
+  const showEmptyState = !activeLocation && weatherStatus === 'idle' && !hasData;
+
   return (
     <>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      <Box
+
+      {/* Fixed animated background */}
+      <WeatherBackground />
+
+      {/* Scrollable content layer */}
+      <div
+        id="main-content"
         style={{
+          position: 'relative',
+          zIndex: 2,
+          maxWidth: '1100px',
+          margin: '0 auto',
+          padding: '16px 16px 48px',
           display: 'flex',
           flexDirection: 'column',
-          minHeight: '100vh',
+          gap: '14px',
         }}
       >
-        <Box
-          component="header"
-          style={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 100,
-            backgroundColor: 'var(--mantine-color-body)',
-            borderBottom: '1px solid var(--mantine-color-default-border)',
-          }}
-        >
-          <Header />
-        </Box>
+        <Header />
+        <SearchRegion />
 
-        <Box
-          component="main"
-          id="main-content"
-          style={{ flex: 1, padding: 'var(--mantine-spacing-md)' }}
-        >
-          <Container size="lg">
-            <Stack gap="xl">
-              <SearchRegion />
-              <CurrentConditionsRegion />
-              <DailyForecastRegion />
-              <DaySelectorRegion />
-              <HourlyForecastRegion />
-            </Stack>
-          </Container>
-        </Box>
+        {showEmptyState && <EmptyState />}
 
-        <Box
-          component="footer"
-          style={{
-            borderTop: '1px solid var(--mantine-color-default-border)',
-          }}
-        >
-          <AttributionFooter />
-        </Box>
-      </Box>
+        {!showEmptyState && (
+          <>
+            <CurrentConditionsRegion />
+            <HourlyForecastRegion />
+            <DailyForecastRegion />
+          </>
+        )}
+
+        <AttributionFooter />
+      </div>
     </>
   );
 }

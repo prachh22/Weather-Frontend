@@ -1,22 +1,18 @@
-import { Anchor, Group, Text } from '@mantine/core';
-
 export function AttributionFooter() {
   return (
-    <Group px="md" py="sm" justify="center">
-      <Text size="xs" c="dimmed">
-        Weather data by{' '}
-        <Anchor
-          href="https://open-meteo.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          size="xs"
-          c="blue.9"
-          style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 4px' }}
-        >
-          Open-Meteo
-        </Anchor>
-        . Data is sourced from Open-Meteo; this app does not measure weather directly.
-      </Text>
-    </Group>
+    <footer
+      style={{ textAlign: 'center', padding: '12px', fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}
+    >
+      Weather data by{' '}
+      <a
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ color: 'rgba(255,255,255,0.7)', textDecoration: 'underline' }}
+      >
+        Open-Meteo
+      </a>
+      {' '}— open-source weather API. This app displays data sourced from Open-Meteo.
+    </footer>
   );
 }

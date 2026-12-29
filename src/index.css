@@ -11,38 +11,128 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: white;
+  overflow-x: hidden;
 }
 
-/* Visible focus ring for keyboard users — Mantine's focusRing: 'always' handles
-   component-level rings; this ensures custom elements and native focusable
-   elements also have a visible outline. */
+/* ---- Glass card ---- */
+.glass {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+}
+
+/* ---- Animations ---- */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-opacity {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .wx-icon-float { animation: none !important; }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Glass search input ---- */
+.glass-search-input {
+  flex: 1;
+}
+.glass-search-input input {
+  background: transparent !important;
+  color: white !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 15px;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.glass-search-input input::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+.glass-search-input [data-mantine-section] {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---- Glass dropdown ---- */
+.glass-dropdown {
+  background: rgba(20, 30, 50, 0.85);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.glass-dropdown [data-combobox-option] {
+  color: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.glass-dropdown [data-combobox-option]:last-child {
+  border-bottom: none;
+}
+.glass-dropdown [data-combobox-option]:hover,
+.glass-dropdown [data-combobox-option][data-combobox-active] {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---- Visible focus ring for keyboard users ---- */
 :focus-visible {
-  outline: 2px solid var(--mantine-color-blue-5, #339af0);
+  outline: 2px solid rgba(255, 255, 255, 0.8);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
-/* Skip-to-content link — hidden until focused */
+/* ---- Skip-to-content link ---- */
 .skip-link {
   position: absolute;
   top: -100%;
   left: 0;
   z-index: 9999;
   padding: 0.5rem 1rem;
-  background: var(--mantine-color-blue-9, #1864ab);
+  background: rgba(0, 0, 50, 0.9);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
   border-radius: 0 0 4px 0;
   transition: top 0.1s;
 }
-
 .skip-link:focus {
   top: 0;
 }
 
-/* Override Mantine's default dimmed text colour (#868e96, 3.3:1 on white)
-   with a value that meets WCAG AA 4.5:1 on white. */
-:root[data-mantine-color-scheme='light'] {
-  --mantine-color-dimmed: #595959;
+/* ---- Section title ---- */
+.sec-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 14px;
+}
+
+/* ---- Spinner (inline) ---- */
+.glass-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
 }

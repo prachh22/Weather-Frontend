@@ -1,9 +1,8 @@
-import { Badge, Button, Group, Select, Title } from '@mantine/core';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
-import { setPreset, setTemperatureUnit, setWindSpeedUnit } from '@/store/unitsSlice';
-import { UnitPreset, TemperatureUnit, WindSpeedUnit } from '@/types';
+import { setTemperatureUnit, setWindSpeedUnit } from '@/store/unitsSlice';
+import type { TemperatureUnit, WindSpeedUnit } from '@/types';
 
-function UnitToggle<T extends string>({
+function PillToggle<T extends string>({
   groupLabel,
   options,
   value,
@@ -15,78 +14,68 @@ function UnitToggle<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <Group gap={0} role="group" aria-label={groupLabel} wrap="nowrap">
-      {options.map((opt, i) => {
-        const isSelected = opt.value === value;
-        const isFirst = i === 0;
-        const isLast = i === options.length - 1;
+    <div
+      role="group"
+      aria-label={groupLabel}
+      style={{
+        display: 'flex',
+        background: 'rgba(0,0,0,0.22)',
+        borderRadius: '999px',
+        padding: '2px',
+      }}
+    >
+      {options.map((opt) => {
+        const isOn = opt.value === value;
         return (
-          <Button
+          <button
             key={opt.value}
-            size="sm"
-            variant={isSelected ? 'filled' : 'default'}
-            color={isSelected ? 'blue.8' : undefined}
-            aria-pressed={isSelected}
-            aria-label={`${groupLabel}: ${opt.label}`}
             onClick={() => onChange(opt.value)}
+            aria-pressed={isOn}
+            aria-label={`${groupLabel}: ${opt.label}`}
             style={{
-              borderRadius: isFirst ? '4px 0 0 4px' : isLast ? '0 4px 4px 0' : 0,
-              borderRightWidth: isLast ? undefined : 0,
-              fontWeight: isSelected ? 700 : 400,
-              minHeight: 44,
-              minWidth: 44,
+              padding: '4px 11px',
+              border: 'none',
+              background: isOn ? 'white' : 'none',
+              color: isOn ? '#111' : 'rgba(255,255,255,0.7)',
+              cursor: 'pointer',
+              borderRadius: '999px',
+              fontSize: '12px',
+              fontWeight: 600,
+              fontFamily: 'inherit',
+              transition: 'all 0.2s',
+              letterSpacing: '0.2px',
             }}
           >
-            {isSelected && <span aria-hidden="true">✓ </span>}
             {opt.label}
-          </Button>
+          </button>
         );
       })}
-    </Group>
+    </div>
   );
 }
 
 export function Header() {
   const dispatch = useAppDispatch();
-  const activeLocation = useAppSelector((state) => state.location.activeLocation);
-  const { preset, temperatureUnit, windSpeedUnit } = useAppSelector((state) => state.units);
+  const { temperatureUnit, windSpeedUnit } = useAppSelector((s) => s.units);
 
   return (
-    <Group px="md" py="sm" justify="space-between" wrap="wrap" gap="sm">
-      <Group gap="sm" wrap="nowrap" style={{ overflow: 'hidden' }}>
-        <Title order={3} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-          Weather App
-        </Title>
-        {activeLocation && (
-          <Badge
-            variant="light"
-            size="lg"
-            radius="sm"
-            style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis' }}
-            title={activeLocation.displayName}
-          >
-            {activeLocation.displayName}
-          </Badge>
-        )}
-      </Group>
+    <header
+      className="glass"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '12px 20px',
+        flexWrap: 'wrap',
+        gap: '8px',
+      }}
+    >
+      <div style={{ fontSize: '17px', fontWeight: 800, letterSpacing: '-0.5px' }}>
+        Weather Now
+      </div>
 
-      <Group gap="sm" wrap="wrap">
-        <Select
-          aria-label="Unit preset"
-          value={preset}
-          onChange={(value) => value && dispatch(setPreset(value as UnitPreset))}
-          data={[
-            { value: 'metric', label: 'Metric (°C, km/h)' },
-            { value: 'imperial', label: 'Imperial (°F, mph)' },
-          ]}
-          size="sm"
-          w={160}
-          allowDeselect={false}
-          comboboxProps={{ withinPortal: true }}
-          styles={{ input: { minHeight: 44 } }}
-        />
-
-        <UnitToggle<TemperatureUnit>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <PillToggle<TemperatureUnit>
           groupLabel="Temperature unit"
           options={[
             { value: 'celsius', label: '°C' },
@@ -95,8 +84,7 @@ export function Header() {
           value={temperatureUnit}
           onChange={(v) => dispatch(setTemperatureUnit(v))}
         />
-
-        <UnitToggle<WindSpeedUnit>
+        <PillToggle<WindSpeedUnit>
           groupLabel="Wind speed unit"
           options={[
             { value: 'kmh', label: 'km/h' },
@@ -105,7 +93,7 @@ export function Header() {
           value={windSpeedUnit}
           onChange={(v) => dispatch(setWindSpeedUnit(v))}
         />
-      </Group>
-    </Group>
+      </div>
+    </header>
   );
 }

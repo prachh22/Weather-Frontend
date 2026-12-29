@@ -1,31 +1,28 @@
-import { Flex, Text } from '@mantine/core';
 import { useAppSelector } from '@/hooks/redux';
 import { DailyForecastCard } from './DailyForecastCard';
 
 export function DailyForecastList() {
-  const daily = useAppSelector((state) => state.weather.daily);
+  const daily = useAppSelector((s) => s.weather.daily);
 
   if (daily.length === 0) {
     return (
-      <Text c="dimmed" size="sm">
+      <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.6)', padding: '8px 0' }}>
         Daily forecast will appear here once a location is selected.
-      </Text>
+      </div>
     );
   }
 
   return (
-    <Flex
-      gap="xs"
-      wrap="nowrap"
-      style={{ overflowX: 'auto', paddingBottom: 4 }}
-      role="list"
-      aria-label="Seven-day daily forecast"
-    >
-      {daily.map((item) => (
+    <div role="list" aria-label="Seven-day daily forecast">
+      {daily.map((item, index) => (
         <div key={item.date} role="listitem">
-          <DailyForecastCard item={item} />
+          <DailyForecastCard
+            item={item}
+            isFirst={index === 0}
+            isLast={index === daily.length - 1}
+          />
         </div>
       ))}
-    </Flex>
+    </div>
   );
 }

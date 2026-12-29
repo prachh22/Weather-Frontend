@@ -1,37 +1,40 @@
-.button {
+.strip {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 60px;
-  min-height: 56px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 2px solid var(--mantine-color-default-border);
-  background: transparent;
-  cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
 }
 
-.button:hover {
-  background: var(--mantine-color-gray-0);
+.button {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.2s;
+  min-height: 36px;
+}
+
+.button:hover:not(.selected) {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .button:focus-visible {
-  outline: 3px solid var(--mantine-color-blue-5);
+  outline: 2px solid rgba(255, 255, 255, 0.8);
   outline-offset: 2px;
 }
 
-.button:active {
-  background: var(--mantine-color-gray-1);
-}
-
 .selected {
-  border-color: var(--mantine-color-blue-6);
-  background: var(--mantine-color-blue-0);
-}
-
-.selected:hover {
-  background: var(--mantine-color-blue-1);
+  background: white;
+  color: #111;
 }
