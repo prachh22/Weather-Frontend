@@ -1,6 +1,12 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { UnitPreset, TemperatureUnit, WindSpeedUnit, UnitSettings } from '@/types';
 
+function derivePreset(temp: TemperatureUnit, wind: WindSpeedUnit): UnitPreset | null {
+  if (temp === 'celsius' && wind === 'kmh') return 'metric';
+  if (temp === 'fahrenheit' && wind === 'mph') return 'imperial';
+  return null;
+}
+
 const initialState: UnitSettings = {
   preset: 'metric',
   temperatureUnit: 'celsius',
@@ -23,9 +29,11 @@ const unitsSlice = createSlice({
     },
     setTemperatureUnit(state, action: PayloadAction<TemperatureUnit>) {
       state.temperatureUnit = action.payload;
+      state.preset = derivePreset(action.payload, state.windSpeedUnit);
     },
     setWindSpeedUnit(state, action: PayloadAction<WindSpeedUnit>) {
       state.windSpeedUnit = action.payload;
+      state.preset = derivePreset(state.temperatureUnit, action.payload);
     },
   },
 });

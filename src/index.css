@@ -29,7 +29,7 @@ body {
   left: 0;
   z-index: 9999;
   padding: 0.5rem 1rem;
-  background: var(--mantine-color-blue-6, #228be6);
+  background: var(--mantine-color-blue-9, #1864ab);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
@@ -39,4 +39,10 @@ body {
 
 .skip-link:focus {
   top: 0;
+}
+
+/* Override Mantine's default dimmed text colour (#868e96, 3.3:1 on white)
+   with a value that meets WCAG AA 4.5:1 on white. */
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-dimmed: #595959;
 }

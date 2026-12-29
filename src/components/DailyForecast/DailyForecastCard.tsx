@@ -45,7 +45,7 @@ export function DailyForecastCard({ item }: Props) {
         <Text
           size="xs"
           fw={700}
-          c={isToday ? 'blue' : 'dimmed'}
+          c={isToday ? 'blue.9' : 'dimmed'}
           aria-label={isToday ? `Today, ${date}` : `${weekday}, ${date}`}
         >
           {isToday ? 'Today' : weekday}

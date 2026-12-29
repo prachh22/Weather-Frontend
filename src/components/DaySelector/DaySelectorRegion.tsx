@@ -2,6 +2,7 @@ import { useRef, KeyboardEvent } from 'react';
 import { Box, Text, Title, UnstyledButton } from '@mantine/core';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { setSelectedDayIndex } from '@/store/weatherSlice';
+import classes from './DaySelector.module.css';
 
 function formatDayLabel(dateStr: string): { short: string; long: string; display: string } {
   const d = new Date(`${dateStr}T12:00:00`);
@@ -72,41 +73,12 @@ export function DaySelectorRegion() {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => select(index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              styles={{
-                root: {
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 2,
-                  minWidth: 60,
-                  minHeight: 56,
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  border: isSelected
-                    ? '2px solid var(--mantine-color-blue-6)'
-                    : '2px solid var(--mantine-color-default-border)',
-                  background: isSelected
-                    ? 'var(--mantine-color-blue-0)'
-                    : 'transparent',
-                  cursor: 'pointer',
-                  transition: 'background 120ms ease, border-color 120ms ease',
-                  '&:hover': {
-                    background: isSelected
-                      ? 'var(--mantine-color-blue-1)'
-                      : 'var(--mantine-color-gray-0)',
-                  },
-                  '&:focus-visible': {
-                    outline: '3px solid var(--mantine-color-blue-5)',
-                    outlineOffset: 2,
-                  },
-                },
-              }}
+              className={`${classes.button}${isSelected ? ` ${classes.selected}` : ''}`}
             >
               <Text
                 size="xs"
                 fw={isSelected ? 700 : 500}
-                c={isSelected ? 'blue' : undefined}
+                c={isSelected ? 'blue.9' : undefined}
                 style={isSelected ? { textDecoration: 'underline' } : undefined}
               >
                 {short}

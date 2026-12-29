@@ -48,9 +48,32 @@ export interface ForecastPayload {
   current: CurrentWeather;
   daily: DailyForecast[];
   hourly: HourlyForecast[];
+  isStale: boolean;
+  cachedAt: number | null;
 }
 
-function mapForecast(raw: RawForecast): ForecastPayload {
+// ---------------------------------------------------------------------------
+// Cache
+// ---------------------------------------------------------------------------
+
+export const CACHE_TTL_MS = 10 * 60 * 1000;
+
+interface CacheEntry {
+  payload: Omit<ForecastPayload, 'isStale' | 'cachedAt'>;
+  cachedAt: number;
+}
+
+const cache = new Map<string, CacheEntry>();
+
+function cacheKey(params: FetchForecastParams): string {
+  return `${params.latitude}:${params.longitude}:${params.timezone}:${params.temperatureUnit}:${params.windSpeedUnit}`;
+}
+
+// ---------------------------------------------------------------------------
+// Mapping
+// ---------------------------------------------------------------------------
+
+function mapForecast(raw: RawForecast): Omit<ForecastPayload, 'isStale' | 'cachedAt'> {
   const current: CurrentWeather = {
     temperature: raw.current.temperature,
     apparentTemperature: raw.current.apparent_temperature,
@@ -89,14 +112,44 @@ function mapForecast(raw: RawForecast): ForecastPayload {
   return { current, daily, hourly };
 }
 
+// ---------------------------------------------------------------------------
+// Public fetch with caching
+// ---------------------------------------------------------------------------
+
 export async function fetchForecast(params: FetchForecastParams, signal?: AbortSignal): Promise<ForecastPayload> {
-  const raw = await apiFetch<RawForecast>('/api/v1/weather/forecast', {
-    latitude: params.latitude,
-    longitude: params.longitude,
-    timezone: params.timezone,
-    temperature_unit: params.temperatureUnit,
-    wind_speed_unit: params.windSpeedUnit,
-    forecast_days: 7,
-  }, signal);
-  return mapForecast(raw);
+  const key = cacheKey(params);
+  const entry = cache.get(key);
+  const now = Date.now();
+
+  // Fresh cache hit — return immediately without a network call
+  if (entry && now - entry.cachedAt < CACHE_TTL_MS) {
+    return { ...entry.payload, isStale: false, cachedAt: entry.cachedAt };
+  }
+
+  // Miss or expired — attempt the API
+  try {
+    const raw = await apiFetch<RawForecast>('/api/v1/weather/forecast', {
+      latitude: params.latitude,
+      longitude: params.longitude,
+      timezone: params.timezone,
+      temperature_unit: params.temperatureUnit,
+      wind_speed_unit: params.windSpeedUnit,
+      forecast_days: 7,
+    }, signal);
+    const payload = mapForecast(raw);
+    const cachedAt = Date.now();
+    cache.set(key, { payload, cachedAt });
+    return { ...payload, isStale: false, cachedAt };
+  } catch (err) {
+    // Abort: propagate so the thunk's AbortError guard handles it
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+
+    // Non-abort failure with an expired entry: return stale data
+    if (entry) {
+      return { ...entry.payload, isStale: true, cachedAt: entry.cachedAt };
+    }
+
+    // No cache at all: propagate so the thunk shows the existing error message
+    throw err;
+  }
 }

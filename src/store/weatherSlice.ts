@@ -14,6 +14,8 @@ interface WeatherState {
   error: string | null;
   lastFetchParams: FetchForecastParams | null;
   currentRequestId: string | null;
+  isStale: boolean;
+  cachedAt: number | null;
 }
 
 const initialState: WeatherState = {
@@ -25,6 +27,8 @@ const initialState: WeatherState = {
   error: null,
   lastFetchParams: null,
   currentRequestId: null,
+  isStale: false,
+  cachedAt: null,
 };
 
 export const fetchForecast = createAsyncThunk(
@@ -82,6 +86,8 @@ const weatherSlice = createSlice({
       state.error = null;
       state.lastFetchParams = null;
       state.currentRequestId = null;
+      state.isStale = false;
+      state.cachedAt = null;
     },
   },
   extraReducers: (builder) => {
@@ -97,6 +103,8 @@ const weatherSlice = createSlice({
         state.current = action.payload.current;
         state.daily = action.payload.daily;
         state.hourly = action.payload.hourly;
+        state.isStale = action.payload.isStale;
+        state.cachedAt = action.payload.cachedAt;
         state.status = 'idle';
         state.error = null;
       })

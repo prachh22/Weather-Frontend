@@ -36,7 +36,7 @@ export interface DailyForecast {
 }
 
 export interface HourlyForecast {
-  time: string;
+  time: string | null;
   temperature: number | null;
   weatherCode: number | null;
   weatherLabel: string;
@@ -49,7 +49,7 @@ export interface HourlyForecast {
 }
 
 export interface UnitSettings {
-  preset: UnitPreset;
+  preset: UnitPreset | null;
   temperatureUnit: TemperatureUnit;
   windSpeedUnit: WindSpeedUnit;
 }

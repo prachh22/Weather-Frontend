@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Box, Group, Loader, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Alert, Box, Button, Group, Loader, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { clearWeather, fetchForecast } from '@/store/weatherSlice';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -39,7 +39,7 @@ function MetricCard({
 export function CurrentConditionsRegion() {
   const dispatch = useAppDispatch();
   const activeLocation = useAppSelector((state) => state.location.activeLocation);
-  const { status, error, current, lastFetchParams } = useAppSelector((state) => state.weather);
+  const { status, error, current, lastFetchParams, isStale, cachedAt } = useAppSelector((state) => state.weather);
   const { temperatureUnit, windSpeedUnit } = useAppSelector((state) => state.units);
 
   const prevLocationIdRef = useRef<number | null>(null);
@@ -95,6 +95,40 @@ export function CurrentConditionsRegion() {
 
       {status === 'error' && error && (
         <ErrorMessage message={error} onRetry={handleRetry} />
+      )}
+
+      {status === 'idle' && current && isStale && cachedAt != null && (
+        <Alert
+          role="status"
+          aria-live="polite"
+          color="yellow"
+          mb="sm"
+          icon="⚠️"
+        >
+          <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+            <Text size="sm">
+              Showing saved data from{' '}
+              {new Date(cachedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })},
+              it may be out of date.
+            </Text>
+            {lastFetchParams && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRetry}
+                aria-label="Retry loading fresh weather data"
+                style={{
+                  flexShrink: 0,
+                  minHeight: 44,
+                  color: '#92400e',
+                  borderColor: '#92400e',
+                }}
+              >
+                Retry
+              </Button>
+            )}
+          </Group>
+        </Alert>
       )}
 
       {status === 'idle' && current && wmo && (

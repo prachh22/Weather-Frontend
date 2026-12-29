@@ -1,4 +1,4 @@
-import { AppShell, Container, Stack } from '@mantine/core';
+import { Box, Container, Stack } from '@mantine/core';
 import { AttributionFooter } from '@/components/layout/AttributionFooter';
 import { CurrentConditionsRegion } from '@/components/layout/CurrentConditionsRegion';
 import { DailyForecastRegion } from '@/components/layout/DailyForecastRegion';
@@ -13,11 +13,32 @@ export function App() {
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
-      <AppShell header={{ height: 60 }} footer={{ height: 40 }} padding="md">
-        <Header />
+      <Box
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+        }}
+      >
+        <Box
+          component="header"
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 100,
+            backgroundColor: 'var(--mantine-color-body)',
+            borderBottom: '1px solid var(--mantine-color-default-border)',
+          }}
+        >
+          <Header />
+        </Box>
 
-        <AppShell.Main>
-          <Container size="lg" id="main-content">
+        <Box
+          component="main"
+          id="main-content"
+          style={{ flex: 1, padding: 'var(--mantine-spacing-md)' }}
+        >
+          <Container size="lg">
             <Stack gap="xl">
               <SearchRegion />
               <CurrentConditionsRegion />
@@ -26,10 +47,17 @@ export function App() {
               <HourlyForecastRegion />
             </Stack>
           </Container>
-        </AppShell.Main>
+        </Box>
 
-        <AttributionFooter />
-      </AppShell>
+        <Box
+          component="footer"
+          style={{
+            borderTop: '1px solid var(--mantine-color-default-border)',
+          }}
+        >
+          <AttributionFooter />
+        </Box>
+      </Box>
     </>
   );
 }

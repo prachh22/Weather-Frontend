@@ -21,10 +21,10 @@ export function ErrorMessage({ message, onRetry, retryLabel = 'Retry' }: ErrorMe
           <Button
             variant="outline"
             color="red"
-            size="xs"
+            size="sm"
             onClick={onRetry}
             aria-label={retryLabel}
-            style={{ flexShrink: 0 }}
+            style={{ flexShrink: 0, minHeight: 44 }}
           >
             {retryLabel}
           </Button>

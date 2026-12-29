@@ -87,6 +87,7 @@ export function SearchRegion() {
               rightSection={
                 isLoading ? <Loader size="xs" aria-label="Searching…" /> : null
               }
+              styles={{ input: { minHeight: 44 } }}
             />
           </Combobox.Target>
 
@@ -113,6 +114,7 @@ export function SearchRegion() {
                       key={loc.id}
                       value={String(loc.id)}
                       aria-label={loc.displayName}
+                      style={{ minHeight: 44, display: 'flex', alignItems: 'center' }}
                     >
                       <Stack gap={2}>
                         <Text size="sm" fw={500}>

@@ -4,7 +4,8 @@ import { fetchForecast } from '@/store/weatherSlice';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { getWeatherMapping } from '@/utils/wmoMapping';
 
-function formatTime(isoTime: string): string {
+function formatTime(isoTime: string | null): string {
+  if (isoTime == null) return 'Time unavailable';
   const timePart = isoTime.split('T')[1] ?? isoTime;
   return timePart.slice(0, 5);
 }
@@ -35,7 +36,7 @@ export function HourlyForecastRegion() {
 
   const selectedDate = daily[selectedDayIndex]?.date ?? null;
   const filteredHourly = selectedDate
-    ? hourly.filter((h) => h.time.startsWith(selectedDate))
+    ? hourly.filter((h) => h.time != null && h.time.startsWith(selectedDate))
     : [];
 
   return (
@@ -82,12 +83,12 @@ export function HourlyForecastRegion() {
                 minWidth: 'max-content',
               }}
             >
-              {filteredHourly.map((item) => {
+              {filteredHourly.map((item, idx) => {
                 const mapping = getWeatherMapping(item.weatherCode, item.isDay);
                 return (
                   <Box
                     component="li"
-                    key={item.time}
+                    key={item.time ?? idx}
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
@@ -114,6 +115,9 @@ export function HourlyForecastRegion() {
                       {item.temperature != null
                         ? formatTemperature(item.temperature, temperatureUnit)
                         : <span aria-label="temperature: data unavailable" style={{ color: 'var(--mantine-color-dimmed)' }}>—</span>}
+                    </Text>
+                    <Text size="xs" c="dimmed" aria-label={`Precipitation: ${item.precipitation != null ? `${item.precipitation} mm` : 'data unavailable'}`}>
+                      {item.precipitation != null ? `${item.precipitation} mm` : '—'}
                     </Text>
                   </Box>
                 );
