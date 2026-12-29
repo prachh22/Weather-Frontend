@@ -125,6 +125,13 @@ body {
   margin-bottom: 14px;
 }
 
+/* ---- Responsive: detail grid ---- */
+@media (max-width: 540px) {
+  .detail-grid-3 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
 /* ---- Spinner (inline) ---- */
 .glass-spinner {
   width: 18px;

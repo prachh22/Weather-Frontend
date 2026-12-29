@@ -183,6 +183,7 @@ export function CurrentConditionsRegion() {
       {/* Details mini-cards */}
       {status === 'idle' && current && (
         <div
+          className="detail-grid-3"
           aria-label="Weather details"
           style={{
             display: 'grid',
