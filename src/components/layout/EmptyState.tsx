@@ -11,7 +11,7 @@ export function EmptyState() {
       <div style={{ fontSize: '20px', fontWeight: 700, marginBottom: '8px' }}>
         Weather Now
       </div>
-      <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.65)' }}>
+      <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.92)' }}>
         Search for a city above to see current conditions and forecast
       </div>
     </div>

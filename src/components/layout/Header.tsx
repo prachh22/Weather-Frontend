@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
-import { setTemperatureUnit, setWindSpeedUnit } from '@/store/unitsSlice';
-import type { TemperatureUnit, WindSpeedUnit } from '@/types';
+import { setPreset, setTemperatureUnit, setWindSpeedUnit } from '@/store/unitsSlice';
+import type { TemperatureUnit, UnitPreset, WindSpeedUnit } from '@/types';
 
 function PillToggle<T extends string>({
   groupLabel,
@@ -14,16 +14,7 @@ function PillToggle<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div
-      role="group"
-      aria-label={groupLabel}
-      style={{
-        display: 'flex',
-        background: 'rgba(0,0,0,0.22)',
-        borderRadius: '999px',
-        padding: '2px',
-      }}
-    >
+    <div role="group" aria-label={groupLabel} className="pill-group">
       {options.map((opt) => {
         const isOn = opt.value === value;
         return (
@@ -31,21 +22,40 @@ function PillToggle<T extends string>({
             key={opt.value}
             onClick={() => onChange(opt.value)}
             aria-pressed={isOn}
-            aria-label={`${groupLabel}: ${opt.label}`}
-            style={{
-              padding: '4px 11px',
-              border: 'none',
-              background: isOn ? 'white' : 'none',
-              color: isOn ? '#111' : 'rgba(255,255,255,0.7)',
-              cursor: 'pointer',
-              borderRadius: '999px',
-              fontSize: '12px',
-              fontWeight: 600,
-              fontFamily: 'inherit',
-              transition: 'all 0.2s',
-              letterSpacing: '0.2px',
-            }}
+            aria-label={`${groupLabel}: ${opt.label}${isOn ? ', selected' : ''}`}
+            className={`pill-btn${isOn ? ' pill-btn--on' : ''}`}
           >
+            {isOn && <span aria-hidden="true" className="pill-check">✓</span>}
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PresetToggle({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: UnitPreset; label: string }[];
+  value: UnitPreset | null;
+  onChange: (v: UnitPreset) => void;
+}) {
+  return (
+    <div role="group" aria-label="Unit preset" className="pill-group">
+      {options.map((opt) => {
+        const isOn = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            onClick={() => onChange(opt.value)}
+            aria-pressed={isOn}
+            aria-label={`Unit preset: ${opt.label}${isOn ? ', selected' : ''}`}
+            className={`pill-btn${isOn ? ' pill-btn--on' : ''}`}
+          >
+            {isOn && <span aria-hidden="true" className="pill-check">✓</span>}
             {opt.label}
           </button>
         );
@@ -56,7 +66,7 @@ function PillToggle<T extends string>({
 
 export function Header() {
   const dispatch = useAppDispatch();
-  const { temperatureUnit, windSpeedUnit } = useAppSelector((s) => s.units);
+  const { temperatureUnit, windSpeedUnit, preset } = useAppSelector((s) => s.units);
 
   return (
     <header
@@ -75,6 +85,14 @@ export function Header() {
       </div>
 
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <PresetToggle
+          options={[
+            { value: 'metric', label: 'Metric' },
+            { value: 'imperial', label: 'Imperial' },
+          ]}
+          value={preset}
+          onChange={(v) => dispatch(setPreset(v))}
+        />
         <PillToggle<TemperatureUnit>
           groupLabel="Temperature unit"
           options={[

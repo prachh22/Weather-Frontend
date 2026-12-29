@@ -18,7 +18,7 @@ function DetailCard({ icon, label, value }: { icon: string; label: string; value
       <span style={{ fontSize: '20px', display: 'block', marginBottom: '5px' }} aria-hidden="true">
         {icon}
       </span>
-      <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '3px' }}>
+      <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.92)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '3px' }}>
         {label}
       </div>
       <div style={{ fontSize: '16px', fontWeight: 700 }}>{value}</div>
@@ -118,23 +118,10 @@ export function CurrentConditionsRegion() {
             <span>
               Showing cached data from{' '}
               {new Date(cachedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              — may be out of date.
+              {' — may be out of date.'}
             </span>
             {lastFetchParams && (
-              <button
-                onClick={handleRetry}
-                style={{
-                  border: '1px solid rgba(255,220,0,0.4)',
-                  background: 'none',
-                  color: 'white',
-                  borderRadius: '999px',
-                  padding: '4px 14px',
-                  cursor: 'pointer',
-                  fontSize: '12px',
-                  fontFamily: 'inherit',
-                  flexShrink: 0,
-                }}
-              >
+              <button onClick={handleRetry} className="retry-btn" style={{ flexShrink: 0 }}>
                 Retry
               </button>
             )}
@@ -146,7 +133,7 @@ export function CurrentConditionsRegion() {
             <div style={{ fontSize: '17px', fontWeight: 700, marginBottom: '2px' }}>
               {activeLocation?.displayName ?? activeLocation?.name}
             </div>
-            <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', marginBottom: '22px' }}>
+            <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.92)', marginBottom: '22px' }}>
               {nowStr}
             </div>
 
@@ -173,7 +160,7 @@ export function CurrentConditionsRegion() {
               {wmo.label}
             </div>
 
-            <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)' }}>
+            <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.92)' }}>
               Feels like {fmt(current.apparentTemperature)}{tempLabel}
             </div>
           </>

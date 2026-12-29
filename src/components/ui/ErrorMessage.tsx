@@ -16,23 +16,7 @@ export function ErrorMessage({ message, onRetry, retryLabel = 'Retry' }: ErrorMe
         {message}
       </div>
       {onRetry && (
-        <button
-          onClick={onRetry}
-          aria-label={retryLabel}
-          style={{
-            padding: '9px 22px',
-            border: '1.5px solid rgba(255,255,255,0.4)',
-            background: 'none',
-            color: 'white',
-            borderRadius: '999px',
-            cursor: 'pointer',
-            fontSize: '13px',
-            fontFamily: 'inherit',
-            transition: 'background 0.2s',
-          }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'none'; }}
-        >
+        <button onClick={onRetry} aria-label={retryLabel} className="retry-btn">
           {retryLabel}
         </button>
       )}

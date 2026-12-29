@@ -15,13 +15,13 @@ type GradientState =
 type ParticleType = 'sunrays' | 'clouds' | 'rain' | 'storm' | 'snow' | 'fog' | 'stars';
 
 const GRADIENTS: Record<GradientState, string> = {
-  sunny: 'linear-gradient(155deg,#FF6B2B 0%,#FFAA2C 35%,#89C4E1 100%)',
-  'partly-cloudy': 'linear-gradient(155deg,#2E6DB4 0%,#5B9FD1 45%,#A8D0EE 100%)',
-  cloudy: 'linear-gradient(155deg,#4A5E6E 0%,#7A95A8 55%,#B8CDD8 100%)',
-  rainy: 'linear-gradient(155deg,#0D2137 0%,#174E82 50%,#0A7777 100%)',
+  sunny: 'linear-gradient(155deg,#5C1500 0%,#3D2400 35%,#0A2E50 100%)',
+  'partly-cloudy': 'linear-gradient(155deg,#0D2545 0%,#1A3860 45%,#142E50 100%)',
+  cloudy: 'linear-gradient(155deg,#121E28 0%,#1E3040 55%,#1A2E38 100%)',
+  rainy: 'linear-gradient(155deg,#0D2137 0%,#0E3560 50%,#063838 100%)',
   thunderstorm: 'linear-gradient(155deg,#0D0520 0%,#271059 50%,#3B1870 100%)',
-  snowy: 'linear-gradient(155deg,#4A88C9 0%,#89BDED 45%,#D8E8F5 100%)',
-  foggy: 'linear-gradient(155deg,#3D5059 0%,#728C94 55%,#86A692 100%)',
+  snowy: 'linear-gradient(155deg,#0A1E48 0%,#102858 45%,#0C2258 100%)',
+  foggy: 'linear-gradient(155deg,#0E1820 0%,#182530 55%,#101E18 100%)',
   night: 'linear-gradient(155deg,#060316 0%,#1A1046 50%,#120833 100%)',
 };
 
@@ -363,7 +363,7 @@ export function WeatherBackground() {
           inset: 0,
           zIndex: 0,
           transition: 'opacity 1.1s ease',
-          background: GRADIENTS['partly-cloudy'],
+          background: GRADIENTS['partly-cloudy'], // initial until first weather load
           pointerEvents: 'none',
         }}
       />

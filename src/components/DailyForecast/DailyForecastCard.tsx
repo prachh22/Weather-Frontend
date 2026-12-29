@@ -46,12 +46,12 @@ export function DailyForecastCard({ item, isFirst, isLast }: Props) {
       <div style={{ fontSize: '22px', flex: '0 0 36px', textAlign: 'center' }}>
         <span role="img" aria-label={altText}>{icon}</span>
       </div>
-      <div style={{ flex: 1, fontSize: '12px', color: 'rgba(255,255,255,0.7)', padding: '0 8px' }}>
+      <div style={{ flex: 1, fontSize: '12px', color: 'rgba(255,255,255,0.92)', padding: '0 8px' }}>
         {item.weatherLabel}
       </div>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
         <span style={{ fontWeight: 700, fontSize: '14px' }}>{tempMax}</span>
-        <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{tempMin}</span>
+        <span style={{ fontSize: '13px', color: 'white' }}>{tempMin}</span>
       </div>
     </div>
   );

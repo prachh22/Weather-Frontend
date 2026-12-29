@@ -5,8 +5,8 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { DaySelectorRegion } from '@/components/DaySelector/DaySelectorRegion';
 import { getWeatherMapping } from '@/utils/wmoMapping';
 
-function formatTime(isoTime: string | null): string {
-  if (isoTime == null) return '—';
+function formatTime(isoTime: string | null | undefined): string {
+  if (isoTime == null) return 'Time unavailable';
   const timePart = isoTime.split('T')[1] ?? isoTime;
   return timePart.slice(0, 5);
 }
@@ -52,7 +52,7 @@ export function HourlyForecastRegion() {
       )}
 
       {status === 'idle' && filteredHourly.length === 0 && (
-        <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.6)', padding: '8px 0' }}>
+        <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.92)', padding: '8px 0' }}>
           No hourly data available for the selected day.
         </div>
       )}
@@ -86,23 +86,29 @@ export function HourlyForecastRegion() {
                   borderRadius: '14px',
                   background: 'rgba(255,255,255,0.1)',
                   border: '1px solid rgba(255,255,255,0.12)',
-                  minWidth: '60px',
+                  minWidth: '80px',
                 }}
               >
-                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.7)', marginBottom: '5px' }}>
+                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.92)', marginBottom: '5px' }}>
                   {timeStr}
                 </div>
                 <span
                   role="img"
                   aria-label={mapping.altText}
-                  style={{ fontSize: '20px', display: 'block', marginBottom: '5px' }}
+                  style={{ fontSize: '20px', display: 'block', marginBottom: '4px' }}
                 >
                   {mapping.icon}
                 </span>
-                <div style={{ fontSize: '14px', fontWeight: 700 }}>
+                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.92)', marginBottom: '4px' }}>
+                  {mapping.label}
+                </div>
+                <div style={{ fontSize: '14px', fontWeight: 700, marginBottom: '3px' }}>
                   {item.temperature != null
                     ? `${Math.round(item.temperature)}${tempLabel}`
                     : '—'}
+                </div>
+                <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.92)' }}>
+                  {item.precipitation != null ? `${item.precipitation.toFixed(1)} mm` : '—'}
                 </div>
               </div>
             );

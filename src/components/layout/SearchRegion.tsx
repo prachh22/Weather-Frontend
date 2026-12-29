@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Loader } from '@mantine/core';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { clearSearch, searchLocations } from '@/store/searchSlice';
@@ -39,14 +39,24 @@ export function SearchRegion() {
 
   const [inputValue, setInputValue] = useState('');
   const [dropOpen, setDropOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const uid = useId();
+  const listboxId = `${uid}-listbox`;
+  const optionIdPrefix = `${uid}-opt`;
+
   const isLoading = status === 'loading';
   const hasResults = results.length > 0;
   const showNoResults = status === 'idle' && !hasResults && !!lastQuery && !!inputValue.trim();
-  const showDropdown = dropOpen && (hasResults || showNoResults || isLoading || (status === 'error' && !!error));
+  const isError = status === 'error' && !!error;
+  const showDropdown = dropOpen && (hasResults || showNoResults || isLoading || isError);
+
+  const activeDescendantId = highlightedIndex >= 0 && hasResults
+    ? `${optionIdPrefix}-${highlightedIndex}`
+    : undefined;
 
   function scheduleSearch(value: string) {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -64,13 +74,28 @@ export function SearchRegion() {
     const v = e.currentTarget.value;
     setInputValue(v);
     setDropOpen(true);
+    setHighlightedIndex(-1);
     scheduleSearch(v);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Escape') {
       setDropOpen(false);
+      setHighlightedIndex(-1);
       inputRef.current?.blur();
+      return;
+    }
+    if (!showDropdown || !hasResults) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlightedIndex((prev) => Math.min(prev + 1, results.length - 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlightedIndex((prev) => Math.max(prev - 1, 0));
+    } else if (e.key === 'Enter' && highlightedIndex >= 0) {
+      e.preventDefault();
+      const loc = results[highlightedIndex];
+      if (loc) handleSelect(loc);
     }
   }
 
@@ -79,6 +104,7 @@ export function SearchRegion() {
     dispatch(clearSearch());
     setInputValue('');
     setDropOpen(false);
+    setHighlightedIndex(-1);
   }
 
   function handleRetry() {
@@ -89,6 +115,7 @@ export function SearchRegion() {
     setInputValue('');
     dispatch(clearSearch());
     setDropOpen(false);
+    setHighlightedIndex(-1);
     inputRef.current?.focus();
   }
 
@@ -109,19 +136,20 @@ export function SearchRegion() {
         dispatch(setActiveLocation(loc));
         setInputValue('My Location');
         setDropOpen(false);
+        setHighlightedIndex(-1);
       },
       () => {
-        // Permission denied or error — ignore silently per NFR-07
+        // Permission denied — ignore silently per NFR-07
       },
     );
   }
 
-  // Close dropdown when clicking outside
   function handleBlur(_e: React.FocusEvent) {
-    // Delay so click on dropdown option can register first
     setTimeout(() => {
+      if (status === 'error') return; // keep error dropdown visible
       if (wrapRef.current && !wrapRef.current.contains(document.activeElement)) {
         setDropOpen(false);
+        setHighlightedIndex(-1);
       }
     }, 150);
   }
@@ -134,16 +162,7 @@ export function SearchRegion() {
       onBlur={handleBlur}
     >
       {/* Search bar */}
-      <div
-        className="glass"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          padding: '13px 16px',
-        }}
-        role="search"
-      >
+      <div className="glass search-bar" role="search">
         <span style={{ color: 'rgba(255,255,255,0.7)', flexShrink: 0 }}>
           <SearchIcon />
         </span>
@@ -154,32 +173,23 @@ export function SearchRegion() {
           value={inputValue}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          onFocus={() => { if (inputValue.trim()) setDropOpen(true); }}
+          onFocus={() => { if (inputValue.trim() || isError) setDropOpen(true); }}
           placeholder="Search for a city…"
           aria-label="Search for a location"
           aria-autocomplete="list"
           aria-expanded={showDropdown}
-          aria-controls="search-dropdown"
+          aria-controls={listboxId}
+          aria-activedescendant={activeDescendantId}
+          role="combobox"
           autoComplete="off"
-          className="glass-search-input"
-          style={{ flex: 1, border: 'none', background: 'transparent', color: 'white', fontSize: '15px', fontFamily: 'inherit', outline: 'none' }}
+          className="search-input"
         />
 
         {inputValue && (
           <button
             onClick={handleClear}
             aria-label="Clear search"
-            style={{
-              border: 'none',
-              background: 'rgba(255,255,255,0.18)',
-              color: 'white',
-              cursor: 'pointer',
-              borderRadius: '8px',
-              padding: '5px 7px',
-              display: 'flex',
-              alignItems: 'center',
-              flexShrink: 0,
-            }}
+            className="icon-btn"
           >
             <ClearIcon />
           </button>
@@ -189,18 +199,7 @@ export function SearchRegion() {
           onClick={handleGeolocate}
           aria-label="Use my location"
           title="Use my location"
-          style={{
-            border: 'none',
-            background: 'rgba(255,255,255,0.18)',
-            color: 'white',
-            cursor: 'pointer',
-            borderRadius: '10px',
-            padding: '6px 8px',
-            display: 'flex',
-            alignItems: 'center',
-            flexShrink: 0,
-            transition: 'background 0.2s',
-          }}
+          className="icon-btn"
         >
           <LocationIcon />
         </button>
@@ -209,7 +208,7 @@ export function SearchRegion() {
       {/* Dropdown */}
       {showDropdown && (
         <div
-          id="search-dropdown"
+          id={listboxId}
           className="glass-dropdown"
           role="listbox"
           aria-label="Location suggestions"
@@ -223,67 +222,48 @@ export function SearchRegion() {
           }}
         >
           {isLoading && (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'rgba(255,255,255,0.92)', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
               <Loader size="xs" color="white" />
               Searching locations…
             </div>
           )}
 
-          {!isLoading && status === 'error' && error && (
+          {!isLoading && isError && (
             <div style={{ padding: '20px', textAlign: 'center' }}>
               <div style={{ fontSize: '28px', marginBottom: '8px' }}>⚠️</div>
-              <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.7)', marginBottom: '12px' }}>{error}</div>
-              <button
-                onClick={handleRetry}
-                style={{
-                  padding: '8px 20px',
-                  border: '1.5px solid rgba(255,255,255,0.4)',
-                  background: 'none',
-                  color: 'white',
-                  borderRadius: '999px',
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                  fontFamily: 'inherit',
-                }}
-              >
+              <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.92)', marginBottom: '12px' }}>{error}</div>
+              <button onClick={handleRetry} className="retry-btn">
                 Retry
               </button>
             </div>
           )}
 
           {!isLoading && showNoResults && (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>
+            <div style={{ padding: '20px', textAlign: 'center', color: 'rgba(255,255,255,0.92)', fontSize: '14px' }}>
               <div style={{ fontSize: '28px', marginBottom: '6px' }}>🔍</div>
               <div>No locations found for "<strong>{lastQuery}</strong>"</div>
               <div style={{ fontSize: '12px', marginTop: '4px', opacity: 0.7 }}>Try a different city name</div>
             </div>
           )}
 
-          {!isLoading && hasResults && results.map((loc) => (
+          {!isLoading && hasResults && results.map((loc, idx) => (
             <div
               key={loc.id}
+              id={`${optionIdPrefix}-${idx}`}
               role="option"
-              aria-selected="false"
+              aria-selected={idx === highlightedIndex}
               aria-label={loc.displayName}
               tabIndex={0}
               onClick={() => handleSelect(loc)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelect(loc); } }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                padding: '13px 16px',
-                cursor: 'pointer',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
-                transition: 'background 0.15s',
-              }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.12)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = ''; }}
+              onMouseEnter={() => setHighlightedIndex(idx)}
+              onMouseLeave={() => setHighlightedIndex(-1)}
+              className={`search-result-item${idx === highlightedIndex ? ' search-result-item--active' : ''}`}
             >
               <span style={{ fontSize: '18px' }} aria-hidden="true">📍</span>
               <div>
                 <div style={{ fontWeight: 600, fontSize: '14px' }}>{loc.name}</div>
-                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)' }}>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.92)' }}>
                   {[loc.region, loc.country].filter(Boolean).join(', ')}
                 </div>
               </div>
